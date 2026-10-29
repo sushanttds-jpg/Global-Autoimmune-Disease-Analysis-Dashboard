@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environments
+.venv/
+venv/
+env/
+
+# Screenshots & OS files
+Screenshot*.png
+.DS_Store
+.directory
+.vscode/
+.idea/
