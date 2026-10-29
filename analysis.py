@@ -267,11 +267,14 @@ fig.text(0.5, 0.005,
          ha='center', fontsize=7, color='#555', style='italic')
 
 # ── SAVE ──────────────────────────────────────────────────
-ply.savefig('/mnt/user-data/outputs/autoimmune_dashboard.png',
+import os
+os.makedirs('assets', exist_ok=True)
+output_path = 'assets/autoimmune_dashboard.png'
+ply.savefig(output_path,
             dpi=150, bbox_inches='tight',
             facecolor='#0d1117')
 ply.close()
-print("\nDashboard saved ")
+print(f"\nDashboard saved to {output_path}")
 
 # Print key stats
 print(f"\n── KEY FINDINGS ────────────────────────────────────")
