@@ -3,10 +3,12 @@
 # Data: WHO/CDC/Global Burden of Disease Study 2021 estimates
 # Personal motivation: dedicated to everyone fighting autoimmune disease
 
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as ply
+import os
+
 import matplotlib.patches as mpatches
+import matplotlib.pyplot as ply
+import numpy as np
+import pandas as pd
 from matplotlib.gridspec import GridSpec
 
 df = pd.read_csv('autoimmune_global.csv')
@@ -152,7 +154,7 @@ ax3.annotate('Highest\nmortality\n(35%)',
              xy=(africa_idx + w/2, lost[africa_idx]),
              xytext=(africa_idx + 1.0, lost[africa_idx] + 10),
              fontsize=7.5, color='#f85149', fontweight='bold',
-             arrowprops=dict(arrowstyle='->', color='#f85149', lw=1.2))
+             arrowprops={'arrowstyle': '->', 'color': '#f85149', 'lw': 1.2})
 
 style(ax4, "Avg Diagnosis Delay\nby Region (Years)")
 
@@ -267,7 +269,6 @@ fig.text(0.5, 0.005,
          ha='center', fontsize=7, color='#555', style='italic')
 
 # ── SAVE ──────────────────────────────────────────────────
-import os
 os.makedirs('assets', exist_ok=True)
 output_path = 'assets/autoimmune_dashboard.png'
 ply.savefig(output_path,
@@ -277,11 +278,11 @@ ply.close()
 print(f"\nDashboard saved to {output_path}")
 
 # Print key stats
-print(f"\n── KEY FINDINGS ────────────────────────────────────")
+print("\n── KEY FINDINGS ────────────────────────────────────")
 print(f"Total cases analyzed:    {total_cases:,.0f}K estimated")
 print(f"Global survival rate:    {global_surv:.1f}%")
 print(f"Lives saved (est.):      {total_saved:,.0f}K")
 print(f"Mortality (est.):        {total_lost:,.0f}K")
-print(f"Biggest gap:             Africa vs North America")
-print(f"Diagnosis delay gap:     Africa (7.4yr) vs Europe (1.8yr)")
-print(f"────────────────────────────────────────────────────")
+print("Biggest gap:             Africa vs North America")
+print("Diagnosis delay gap:     Africa (7.4yr) vs Europe (1.8yr)")
+print("────────────────────────────────────────────────────")
