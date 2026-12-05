@@ -76,7 +76,7 @@ pip install -r requirements.txt
 ```bash
 python3 analysis.py
 ```
-Outputs are automatically rendered and saved into `assets/autoimmune_dashboard.png`.
+Outputs are automatically rendered and saved into `assets/autoimmune_global_dashboard.png`.
 
 ---
 

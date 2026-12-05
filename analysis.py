@@ -270,7 +270,7 @@ fig.text(0.5, 0.005,
 
 # ── SAVE ──────────────────────────────────────────────────
 os.makedirs('assets', exist_ok=True)
-output_path = 'assets/autoimmune_dashboard.png'
+output_path = 'assets/autoimmune_global_dashboard.png'
 ply.savefig(output_path,
             dpi=150, bbox_inches='tight',
             facecolor='#0d1117')
