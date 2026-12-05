@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
 
-An epidemiological exploratory data analysis (EDA) examining survival rates, diagnostic delays, and regional healthcare inequalities across five major autoimmune conditions globally.
+An exploratory data analysis of five major autoimmune conditions across seven world regions: case counts, survival, diagnosis delays and the female share of patients, drawn as one six-panel dashboard. Global case totals are checked against published studies; the regional figures are illustrative.
 
 > *This project holds deep personal significance. It was built while someone close to me navigated Lupus (SLE) Stage III, reflecting a genuine motivation to understand and illuminate health outcome disparities worldwide.*
 
@@ -22,11 +22,13 @@ An epidemiological exploratory data analysis (EDA) examining survival rates, dia
 ```
 Global-Autoimmune-Disease-Analysis-Dashboard/
 ├── .github/workflows/
-│   └── ci.yml                                     # Automated test & script validation workflow
+│   └── ci.yml                                     # Lint, tests and script run on every push
 ├── assets/
 │   ├── autoimmune_global_dashboard.png            # 6-panel comprehensive dashboard output
 │   └── regional_survival_analysis.png             # Regional survival rate breakdown chart
-├── autoimmune_global.csv                          # Multi-regional epidemiological dataset
+├── tests/
+│   └── test_data.py                               # Data checks (structure, ranges, totals)
+├── autoimmune_global.csv                          # Illustrative regional dataset (35 rows)
 ├── analysis.py                                    # Full data analysis and visualization pipeline
 ├── requirements.txt                               # Python dependencies (pandas, numpy, matplotlib)
 ├── .gitignore                                     # Clean VCS exclusions
@@ -36,27 +38,31 @@ Global-Autoimmune-Disease-Analysis-Dashboard/
 
 ---
 
-## 🔬 Key Research Findings
+## 🔬 What the dashboard shows
 
-1. **Global Survival Average:** **83.5%** survival rate across all analyzed conditions (~32.8 million patients).
-2. **The Regional Inequality Gap:** A stark contrast between Africa (**60.0%** average survival) and North America (**92.0%**).
-3. **Diagnostic Delay Crisis:** Patients in Africa face an average **7.4 years** diagnostic delay compared to **1.8 years** in Western Europe.
-4. **Gender Disproportion:** Approximately **72%** of all diagnosed autoimmune patients globally are female.
-5. **Lupus (SLE) Prognosis:** South Asia records a **78.0%** survival rate for advanced SLE cases, heavily influenced by regional access to specialized biologic therapies.
+The regional figures in this dataset are illustrative (see [Where the numbers come from](#-where-the-numbers-come-from)), so read these as what the dashboard displays, not as published findings.
+
+1. **Overall survival:** a case-weighted **83.5%** across 39.3 million estimated cases (32.8 million survived, 6.5 million deaths).
+2. **Regional gap:** average survival ranges from **59.6%** in Africa to **91.6%** in Europe and **91.2%** in North America.
+3. **Diagnosis delay:** patients in Africa wait **6.9 years** on average for a diagnosis, against **1.8 years** in Europe.
+4. **Sex:** about **66.5%** of cases are female (case-weighted). The share varies a lot by disease: **89%** for lupus, about **47%** for type 1 diabetes.
+5. **Lupus by region:** survival in the lupus rows runs from **92%** (North America) down to **78%** (South Asia) and **65%** (Africa), with diagnosis delays from 3.5 to 8 years.
 
 ---
 
-## 📈 Diseases & Scope Analyzed
+## 📈 Diseases in the dataset
 
-| Disease | Global Cases (est.) | Avg Survival | Diagnosis Delay | Primary Target Group |
+Numbers are computed from `autoimmune_global.csv`. Survival and delay are simple averages over the seven regions.
+
+| Disease | Cases in dataset | Avg survival | Avg diagnosis delay | Female share (avg) |
 |---|---|---|---|---|
-| **Lupus (SLE)** | ~5.0 Million | 82.4% | 4.8 Years | Women 15–44 |
-| **Rheumatoid Arthritis** | ~16.5 Million | 79.1% | 2.5 Years | Women 30–60 |
-| **Multiple Sclerosis** | ~2.8 Million | 83.0% | 3.2 Years | Young Adults 20–40 |
-| **Type 1 Diabetes** | ~7.8 Million | 80.3% | 0.8 Years | Children & Teens |
-| **IBD (Crohn's / Colitis)** | ~6.8 Million | 82.4% | 2.1 Years | Young Adults 15–35 |
+| **Lupus (SLE)** | 5.1 million | 82.4% | 5.5 years | 89% |
+| **Rheumatoid Arthritis** | 16.5 million | 76.3% | 3.9 years | 74% |
+| **Multiple Sclerosis** | 2.83 million | 83.0% | 4.4 years | 70% |
+| **Type 1 Diabetes** | 8.0 million | 80.0% | 1.6 years | 47% |
+| **IBD (Crohn's / Colitis)** | 6.85 million | 79.0% | 4.0 years | 51% |
 
-**Geographic Coverage:** North America • Europe • East Asia • South Asia • Latin America • Sub-Saharan Africa • Middle East
+**Regions:** North America • Europe • East Asia • South Asia • Latin America • Africa • Middle East
 
 ---
 
@@ -76,18 +82,33 @@ pip install -r requirements.txt
 ```bash
 python3 analysis.py
 ```
-Outputs are automatically rendered and saved into `assets/autoimmune_global_dashboard.png`.
+The dashboard is saved to `assets/autoimmune_global_dashboard.png`, and the key numbers are printed in the terminal.
+
+### 3. Run the tests
+```bash
+python3 -m unittest discover tests
+```
+The tests check the dataset's structure and value ranges, and that the global case totals stay close to the published figures below.
 
 ---
 
-## 🌐 Data Sources & Methodology
-* **WHO** Global Health Observatory
-* **CDC** Lupus Data Center & Autoimmune Statistics
-* **Global Burden of Disease Study 2021** (GBD, PMC10546867)
-* **IDF** Diabetes Atlas 2023
-* **Multiple Sclerosis International Federation** Atlas 2023
+## 🌐 Where the numbers come from
 
-*Disclaimer: Dataset synthesized from published global health survey estimates for comparative epidemiological research and portfolio illustration. Not intended for direct medical or diagnostic use.*
+I checked the dataset's **global case totals** against published estimates:
+
+| Disease | This dataset | Published estimate | Source |
+|---|---|---|---|
+| Rheumatoid Arthritis | 16.5 M | 17.6 M (2020) | GBD 2021 RA Collaborators, *Lancet Rheumatol* 2023 ([PMC10546867](https://pmc.ncbi.nlm.nih.gov/articles/PMC10546867/)) |
+| Type 1 Diabetes | 8.0 M | 8.4 M (2021) | Gregory et al., *Lancet Diabetes Endocrinol* 2022;10(10):741–760 ([PubMed 36113507](https://pubmed.ncbi.nlm.nih.gov/36113507/)) |
+| IBD | 6.85 M | 6.8 M (2017) | GBD 2017 IBD Collaborators, *Lancet Gastroenterol Hepatol* 2020;5(1):17–30 ([PubMed 31648971](https://pubmed.ncbi.nlm.nih.gov/31648971/)) |
+| Multiple Sclerosis | 2.83 M | 2.8 M (2020) | Atlas of MS, 3rd edition, *Mult Scler J* 2020 ([PMC7720355](https://pmc.ncbi.nlm.nih.gov/articles/PMC7720355)) |
+| Lupus (SLE) | 5.1 M | 3.41 M | Tian et al., *Ann Rheum Dis* 2023;82(3):351–356 ([PubMed 36241363](https://pubmed.ncbi.nlm.nih.gov/36241363/)) |
+
+Four of the five totals are within about 7% of the published figure. **Lupus is about 50% too high** in this dataset, so the lupus panels overstate its size.
+
+**What is illustrative:** the split of cases by region, the survival and mortality rates, the diagnosis delays and the female shares were not taken from a single published dataset. They are rough values chosen to reflect the general direction reported in the literature (for example, longer diagnosis delays where specialist care is scarce). "Survival rate" also has no defined time horizon here (5-year? 10-year?), so it should not be compared with published survival statistics.
+
+This project is for learning data analysis and visualization. It is not a source of medical or epidemiological facts and is not for clinical use.
 
 ---
 

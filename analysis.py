@@ -1,6 +1,7 @@
 # analysis.py
 # Global Autoimmune Disease Analysis Dashboard
-# Data: WHO/CDC/Global Burden of Disease Study 2021 estimates
+# Data: illustrative regional dataset. Global case totals are checked against
+# published estimates (see README, "Where the numbers come from").
 # Personal motivation: dedicated to everyone fighting autoimmune disease
 
 import os
@@ -71,7 +72,7 @@ def style(ax, title):
 
 fig.suptitle(
     "Global Autoimmune Disease — Survival & Burden Analysis\n"
-    "Based on WHO, CDC & Global Burden of Disease Study 2021 Estimates",
+    "Illustrative regional estimates; global case totals checked against published studies",
     fontsize=14, fontweight='bold', color='#e6edf3', y=0.99
 )
 
@@ -223,19 +224,28 @@ total_saved = df['Saved_Thousands'].sum()
 total_lost  = df['Lost_Thousands'].sum()
 global_surv = (total_saved / total_cases * 100)
 
+# Region and sex summaries, computed from the data rather than typed in
+region_stats = df.groupby('Region').agg(
+    survival=('Survival_Rate_Pct', 'mean'),
+    delay=('Avg_Diagnosis_Delay_Years', 'mean'),
+)
+best_region, worst_region = region_stats['survival'].idxmax(), region_stats['survival'].idxmin()
+fastest_region, slowest_region = region_stats['delay'].idxmin(), region_stats['delay'].idxmax()
+female_share = (df['Female_Pct'] * df['Estimated_Cases_Thousands']).sum() / total_cases
+
 rows = [
     ['Total Cases (est.)',    f"{total_cases:,.0f}K people"],
     ['Survived (est.)',       f"{total_saved:,.0f}K"],
     ['Mortality (est.)',      f"{total_lost:,.0f}K"],
     ['Global Survival Rate',  f"{global_surv:.1f}%"],
-    ['Best Survival Region',  'North America (~92%)'],
-    ['Worst Survival Region', 'Africa (~60%)'],
-    ['Fastest Diagnosed',     'Europe (1.8 yrs avg)'],
-    ['Slowest Diagnosed',     'Africa (7.4 yrs avg)'],
-    ['Most Affected Gender',  'Female (~72% of cases)'],
+    ['Best Survival Region',  f"{best_region} ({region_stats.loc[best_region, 'survival']:.0f}%)"],
+    ['Worst Survival Region', f"{worst_region} ({region_stats.loc[worst_region, 'survival']:.0f}%)"],
+    ['Fastest Diagnosed',     f"{fastest_region} ({region_stats.loc[fastest_region, 'delay']:.1f} yrs avg)"],
+    ['Slowest Diagnosed',     f"{slowest_region} ({region_stats.loc[slowest_region, 'delay']:.1f} yrs avg)"],
+    ['Most Affected Gender',  f"Female (~{female_share:.0f}% of cases)"],
     ['Diseases Analyzed',     '5 major autoimmune'],
     ['Regions Covered',       '7 global regions'],
-    ['Data Sources',          'WHO / CDC / GBD 2021'],
+    ['Data',                  'Illustrative (see README)'],
 ]
 
 table = ax6.table(
@@ -263,8 +273,8 @@ ax6.set_title("Global Summary", color='#e6edf3',
 
 # ── FOOTER NOTE ───────────────────────────────────────────
 fig.text(0.5, 0.005,
-         "Data based on WHO, CDC, Global Burden of Disease Study 2021, "
-         "IDF Diabetes Atlas 2023, and peer-reviewed estimates. "
+         "Global case totals are close to published estimates except lupus (published: 3.4M). "
+         "Regional survival, mortality and diagnosis delays are illustrative, not from a published dataset. "
          "Not for clinical use.",
          ha='center', fontsize=7, color='#555', style='italic')
 
@@ -283,6 +293,7 @@ print(f"Total cases analyzed:    {total_cases:,.0f}K estimated")
 print(f"Global survival rate:    {global_surv:.1f}%")
 print(f"Lives saved (est.):      {total_saved:,.0f}K")
 print(f"Mortality (est.):        {total_lost:,.0f}K")
-print("Biggest gap:             Africa vs North America")
-print("Diagnosis delay gap:     Africa (7.4yr) vs Europe (1.8yr)")
+print(f"Biggest survival gap:    {worst_region} vs {best_region}")
+print(f"Diagnosis delay gap:     {slowest_region} ({region_stats.loc[slowest_region, 'delay']:.1f}yr) "
+      f"vs {fastest_region} ({region_stats.loc[fastest_region, 'delay']:.1f}yr)")
 print("────────────────────────────────────────────────────")
