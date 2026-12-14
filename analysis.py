@@ -14,6 +14,7 @@ from matplotlib.gridspec import GridSpec
 
 from metrics import (
     add_outcome_columns,
+    compare_to_published,
     global_summary,
     load_data,
     summarise_by_disease,
@@ -285,3 +286,6 @@ print(f"Biggest survival gap:    {worst_region} vs {best_region}")
 print(f"Diagnosis delay gap:     {slowest_region} ({region_stats.loc[slowest_region, 'delay']:.1f}yr) "
       f"vs {fastest_region} ({region_stats.loc[fastest_region, 'delay']:.1f}yr)")
 print("────────────────────────────────────────────────────")
+
+print("\n── CHECK AGAINST PUBLISHED ESTIMATES (thousands of cases) ──")
+print(compare_to_published(df).to_string(index=False))
