@@ -1,0 +1,6 @@
+Disease,Total_Cases,Avg_Survival,Avg_Delay,Total_Saved,Total_Lost
+IBD (Crohn's/Colitis),6850,79.0,3.97,5903.0,947.0
+Lupus (SLE),5100,82.43,5.5,4407.0,693.0
+Multiple Sclerosis,2830,83.0,4.43,2593.5,236.5
+Rheumatoid Arthritis,16500,76.29,3.86,13160.0,3340.0
+Type 1 Diabetes,8000,80.0,1.56,6741.0,1259.0

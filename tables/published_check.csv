@@ -1,0 +1,6 @@
+Disease,dataset,published,difference_pct
+IBD (Crohn's/Colitis),6850,6800,0.7
+Lupus (SLE),5100,3410,49.6
+Multiple Sclerosis,2830,2800,1.1
+Rheumatoid Arthritis,16500,17600,-6.2
+Type 1 Diabetes,8000,8400,-4.8
