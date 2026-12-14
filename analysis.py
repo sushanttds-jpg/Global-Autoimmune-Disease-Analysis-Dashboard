@@ -9,10 +9,12 @@ import os
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as ply
 import numpy as np
+import pandas as pd
 from matplotlib.gridspec import GridSpec
 
 from metrics import (
     add_outcome_columns,
+    global_summary,
     load_data,
     summarise_by_disease,
     summarise_by_region,
@@ -212,19 +214,12 @@ ax5.legend(fontsize=7.5, facecolor='#161b22',
 ax6.axis('off')
 ax6.set_facecolor('#161b22')
 
-total_cases = df['Estimated_Cases_Thousands'].sum()
-total_saved = df['Saved_Thousands'].sum()
-total_lost  = df['Lost_Thousands'].sum()
-global_surv = (total_saved / total_cases * 100)
-
-# Region and sex summaries, computed from the data rather than typed in
-region_stats = df.groupby('Region').agg(
-    survival=('Survival_Rate_Pct', 'mean'),
-    delay=('Avg_Diagnosis_Delay_Years', 'mean'),
-)
-best_region, worst_region = region_stats['survival'].idxmax(), region_stats['survival'].idxmin()
-fastest_region, slowest_region = region_stats['delay'].idxmin(), region_stats['delay'].idxmax()
-female_share = (df['Female_Pct'] * df['Estimated_Cases_Thousands']).sum() / total_cases
+g = global_summary(df)
+total_cases, total_saved, total_lost = g['total_cases'], g['total_saved'], g['total_lost']
+global_surv, female_share = g['global_survival'], g['female_share']
+best_region, worst_region = g['best_region'], g['worst_region']
+fastest_region, slowest_region = g['fastest_region'], g['slowest_region']
+region_stats = pd.DataFrame({'survival': g['region_survival'], 'delay': g['region_delay']})
 
 rows = [
     ['Total Cases (est.)',    f"{total_cases:,.0f}K people"],

@@ -65,5 +65,34 @@ class TestByRegion(unittest.TestCase):
         self.assertEqual(out.loc['North', 'Avg_Delay'], 1.5)
 
 
+class TestGlobalSummary(unittest.TestCase):
+    def setUp(self):
+        self.g = metrics.global_summary(metrics.add_outcome_columns(tiny()))
+
+    def test_totals(self):
+        self.assertEqual(self.g['total_cases'], 8000)
+        self.assertEqual(self.g['total_saved'], 5800)
+        self.assertEqual(self.g['total_lost'], 2200)
+
+    def test_global_survival_is_weighted_by_cases(self):
+        self.assertAlmostEqual(self.g['global_survival'], 72.5)
+
+    def test_female_share_is_weighted_not_a_plain_mean(self):
+        # (50*1000 + 70*3000 + 60*2000 + 80*2000) / 8000 = 67.5; the plain mean is 65
+        self.assertAlmostEqual(self.g['female_share'], 67.5)
+
+    def test_best_and_worst_regions(self):
+        self.assertEqual(self.g['best_region'], 'North')
+        self.assertEqual(self.g['worst_region'], 'South')
+        self.assertEqual(self.g['fastest_region'], 'North')
+        self.assertEqual(self.g['slowest_region'], 'South')
+
+    def test_matches_the_published_readme_numbers(self):
+        g = metrics.global_summary(metrics.add_outcome_columns(metrics.load_data()))
+        self.assertEqual(round(g['global_survival'], 1), 83.5)
+        self.assertEqual(round(g['female_share'], 1), 66.5)
+        self.assertEqual((g['worst_region'], g['best_region']), ('Africa', 'Europe'))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -37,3 +37,32 @@ def summarise_by_region(df):
         Avg_Survival=('Survival_Rate_Pct', 'mean'),
         Avg_Delay=('Avg_Diagnosis_Delay_Years', 'mean'),
     ).reset_index().sort_values('Total_Cases', ascending=True)
+
+
+def global_summary(df):
+    """Headline numbers for the whole dataset. Expects the outcome columns to be added."""
+    total_cases = df['Estimated_Cases_Thousands'].sum()
+    total_saved = df['Saved_Thousands'].sum()
+    total_lost = df['Lost_Thousands'].sum()
+
+    regions = df.groupby('Region').agg(
+        survival=('Survival_Rate_Pct', 'mean'),
+        delay=('Avg_Diagnosis_Delay_Years', 'mean'),
+    )
+    # A plain average of percentages would count a small group like a big one,
+    # so the female share is weighted by the number of cases.
+    female_share = (df['Female_Pct'] * df['Estimated_Cases_Thousands']).sum() / total_cases
+
+    return {
+        'total_cases': total_cases,
+        'total_saved': total_saved,
+        'total_lost': total_lost,
+        'global_survival': total_saved / total_cases * 100,
+        'female_share': female_share,
+        'best_region': regions['survival'].idxmax(),
+        'worst_region': regions['survival'].idxmin(),
+        'fastest_region': regions['delay'].idxmin(),
+        'slowest_region': regions['delay'].idxmax(),
+        'region_survival': regions['survival'],
+        'region_delay': regions['delay'],
+    }
