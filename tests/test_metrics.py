@@ -1,0 +1,43 @@
+import sys
+import unittest
+from pathlib import Path
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import metrics
+
+
+def tiny():
+    """Two regions, two diseases, round numbers so the answers are easy to check."""
+    return pd.DataFrame({
+        'Disease': ['A', 'A', 'B', 'B'],
+        'Region': ['North', 'South', 'North', 'South'],
+        'Estimated_Cases_Thousands': [1000, 3000, 2000, 2000],
+        'Survival_Rate_Pct': [90, 70, 80, 60],
+        'Mortality_Rate_Pct': [10, 30, 20, 40],
+        'Avg_Diagnosis_Delay_Years': [1.0, 5.0, 2.0, 6.0],
+        'Female_Pct': [50, 70, 60, 80],
+    })
+
+
+class TestOutcomeColumns(unittest.TestCase):
+    def test_saved_and_lost_thousands(self):
+        out = metrics.add_outcome_columns(tiny())
+        self.assertEqual(out['Saved_Thousands'].tolist(), [900.0, 2100.0, 1600.0, 1200.0])
+        self.assertEqual(out['Lost_Thousands'].tolist(), [100.0, 900.0, 400.0, 800.0])
+
+    def test_does_not_change_the_input(self):
+        df = tiny()
+        metrics.add_outcome_columns(df)
+        self.assertNotIn('Saved_Thousands', df.columns)
+
+    def test_saved_plus_lost_equals_cases(self):
+        out = metrics.add_outcome_columns(metrics.load_data())
+        total = out['Saved_Thousands'] + out['Lost_Thousands']
+        self.assertTrue(((total - out['Estimated_Cases_Thousands']).abs() < 0.2).all())
+
+
+if __name__ == "__main__":
+    unittest.main()

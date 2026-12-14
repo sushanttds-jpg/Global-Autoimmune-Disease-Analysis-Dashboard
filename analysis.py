@@ -9,19 +9,17 @@ import os
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as ply
 import numpy as np
-import pandas as pd
 from matplotlib.gridspec import GridSpec
 
-df = pd.read_csv('autoimmune_global.csv')
+from metrics import add_outcome_columns, load_data
+
+df = load_data()
 
 print("Dataset loaded:")
 print(f"  {len(df)} records | {df['Disease'].nunique()} diseases | {df['Region'].nunique()} regions")
 
 
-df['Saved_Thousands']    = (df['Estimated_Cases_Thousands'] *
-                            df['Survival_Rate_Pct'] / 100).round(1)
-df['Lost_Thousands']     = (df['Estimated_Cases_Thousands'] *
-                            df['Mortality_Rate_Pct'] / 100).round(1)
+df = add_outcome_columns(df)
 
 by_disease = df.groupby('Disease').agg(
     Total_Cases=('Estimated_Cases_Thousands', 'sum'),
