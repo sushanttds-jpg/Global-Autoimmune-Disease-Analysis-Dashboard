@@ -1,20 +1,19 @@
 """Checks on autoimmune_global.csv: structure, value ranges, and global totals."""
 
+import sys
 import unittest
 from pathlib import Path
 
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import metrics
+
 DATA = Path(__file__).resolve().parent.parent / "autoimmune_global.csv"
 
-# Published global case estimates, in thousands (see README, "Where the numbers come from").
 # Lupus is left out on purpose: the dataset is known to be about 50% above the published 3.41M.
-PUBLISHED_THOUSANDS = {
-    "Rheumatoid Arthritis": 17_600,
-    "Type 1 Diabetes": 8_400,
-    "IBD (Crohn's/Colitis)": 6_800,
-    "Multiple Sclerosis": 2_800,
-}
+PUBLISHED_THOUSANDS = {k: v for k, v in metrics.PUBLISHED_THOUSANDS.items() if k != "Lupus (SLE)"}
 
 
 class TestDataset(unittest.TestCase):

@@ -94,5 +94,19 @@ class TestGlobalSummary(unittest.TestCase):
         self.assertEqual((g['worst_region'], g['best_region']), ('Africa', 'Europe'))
 
 
+class TestComparePublished(unittest.TestCase):
+    def test_difference_is_relative_to_published(self):
+        df = pd.DataFrame({'Disease': ['Multiple Sclerosis'] * 2,
+                           'Estimated_Cases_Thousands': [1400, 1540]})   # 2,940 vs 2,800
+        out = metrics.compare_to_published(df).set_index('Disease')
+        self.assertEqual(out.loc['Multiple Sclerosis', 'difference_pct'], 5.0)
+
+    def test_lupus_is_the_one_far_from_published(self):
+        out = metrics.compare_to_published(metrics.load_data()).set_index('Disease')
+        self.assertGreater(out.loc['Lupus (SLE)', 'difference_pct'], 40)
+        others = out.drop('Lupus (SLE)')['difference_pct'].abs()
+        self.assertTrue((others <= 10).all())
+
+
 if __name__ == "__main__":
     unittest.main()

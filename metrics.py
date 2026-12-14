@@ -66,3 +66,22 @@ def global_summary(df):
         'region_survival': regions['survival'],
         'region_delay': regions['delay'],
     }
+
+
+# Published global case estimates in thousands (sources are in the README,
+# "Where the numbers come from").
+PUBLISHED_THOUSANDS = {
+    'Rheumatoid Arthritis': 17_600,
+    'Type 1 Diabetes': 8_400,
+    "IBD (Crohn's/Colitis)": 6_800,
+    'Multiple Sclerosis': 2_800,
+    'Lupus (SLE)': 3_410,
+}
+
+
+def compare_to_published(df):
+    """Dataset case totals next to the published estimate, with the percentage difference."""
+    totals = df.groupby('Disease')['Estimated_Cases_Thousands'].sum()
+    out = pd.DataFrame({'dataset': totals, 'published': pd.Series(PUBLISHED_THOUSANDS)})
+    out['difference_pct'] = ((out['dataset'] - out['published']) / out['published'] * 100).round(1)
+    return out.reset_index(names='Disease')
