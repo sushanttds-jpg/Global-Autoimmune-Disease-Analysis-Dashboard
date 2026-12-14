@@ -17,3 +17,14 @@ def add_outcome_columns(df):
     df['Saved_Thousands'] = (df['Estimated_Cases_Thousands'] * df['Survival_Rate_Pct'] / 100).round(1)
     df['Lost_Thousands'] = (df['Estimated_Cases_Thousands'] * df['Mortality_Rate_Pct'] / 100).round(1)
     return df
+
+
+def summarise_by_disease(df):
+    """One row per disease: cases, average survival, average delay, patients saved and lost."""
+    return df.groupby('Disease').agg(
+        Total_Cases=('Estimated_Cases_Thousands', 'sum'),
+        Avg_Survival=('Survival_Rate_Pct', 'mean'),
+        Avg_Delay=('Avg_Diagnosis_Delay_Years', 'mean'),
+        Total_Saved=('Saved_Thousands', 'sum'),
+        Total_Lost=('Lost_Thousands', 'sum'),
+    ).reset_index()

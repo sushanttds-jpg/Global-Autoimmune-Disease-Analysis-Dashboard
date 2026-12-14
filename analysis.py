@@ -11,7 +11,7 @@ import matplotlib.pyplot as ply
 import numpy as np
 from matplotlib.gridspec import GridSpec
 
-from metrics import add_outcome_columns, load_data
+from metrics import add_outcome_columns, load_data, summarise_by_disease
 
 df = load_data()
 
@@ -21,13 +21,7 @@ print(f"  {len(df)} records | {df['Disease'].nunique()} diseases | {df['Region']
 
 df = add_outcome_columns(df)
 
-by_disease = df.groupby('Disease').agg(
-    Total_Cases=('Estimated_Cases_Thousands', 'sum'),
-    Avg_Survival=('Survival_Rate_Pct', 'mean'),
-    Avg_Delay=('Avg_Diagnosis_Delay_Years', 'mean'),
-    Total_Saved=('Saved_Thousands', 'sum'),
-    Total_Lost=('Lost_Thousands', 'sum')
-).reset_index()
+by_disease = summarise_by_disease(df)
 
 by_region = df.groupby('Region').agg(
     Total_Cases=('Estimated_Cases_Thousands', 'sum'),

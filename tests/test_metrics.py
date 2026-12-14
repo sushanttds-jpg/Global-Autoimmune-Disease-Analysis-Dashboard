@@ -39,5 +39,19 @@ class TestOutcomeColumns(unittest.TestCase):
         self.assertTrue(((total - out['Estimated_Cases_Thousands']).abs() < 0.2).all())
 
 
+class TestByDisease(unittest.TestCase):
+    def test_totals_and_averages(self):
+        out = metrics.summarise_by_disease(metrics.add_outcome_columns(tiny())).set_index('Disease')
+        self.assertEqual(out.loc['A', 'Total_Cases'], 4000)
+        self.assertEqual(out.loc['A', 'Avg_Survival'], 80)   # simple mean of 90 and 70
+        self.assertEqual(out.loc['B', 'Avg_Delay'], 4.0)
+        self.assertEqual(out.loc['B', 'Total_Saved'], 2800)
+        self.assertEqual(out.loc['B', 'Total_Lost'], 1200)
+
+    def test_real_data_has_five_diseases(self):
+        out = metrics.summarise_by_disease(metrics.add_outcome_columns(metrics.load_data()))
+        self.assertEqual(len(out), 5)
+
+
 if __name__ == "__main__":
     unittest.main()
