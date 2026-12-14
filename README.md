@@ -21,19 +21,19 @@ An exploratory data analysis of five major autoimmune conditions across seven wo
 
 ```
 Global-Autoimmune-Disease-Analysis-Dashboard/
-├── .github/workflows/
-│   └── ci.yml                                     # Lint, tests and script run on every push
+├── .github/workflows/ci.yml          # lint, tests, script run on every push
 ├── assets/
-│   ├── autoimmune_global_dashboard.png            # 6-panel comprehensive dashboard output
-│   └── regional_survival_analysis.png             # Regional survival rate breakdown chart
-├── tests/
-│   └── test_data.py                               # Data checks (structure, ranges, totals)
-├── autoimmune_global.csv                          # Illustrative regional dataset (35 rows)
-├── analysis.py                                    # Full data analysis and visualization pipeline
-├── requirements.txt                               # Python dependencies (pandas, numpy, matplotlib)
-├── .gitignore                                     # Clean VCS exclusions
-├── LICENSE                                        # MIT License
-└── README.md                                      # Documentation & findings
+│   ├── autoimmune_global_dashboard.png   # 6-panel dashboard (made by analysis.py)
+│   └── regional_survival_analysis.png    # older chart, no longer produced by the code
+├── tables/                           # summary CSVs (made by export_tables.py)
+├── tests/                            # data checks and tests for metrics.py
+├── autoimmune_global.csv             # illustrative regional dataset (35 rows)
+├── metrics.py                        # the calculations, with no plotting
+├── analysis.py                       # draws the dashboard and prints the key numbers
+├── export_tables.py                  # saves the summary tables as CSV
+├── requirements.txt
+├── LICENSE
+└── README.md
 ```
 
 ---
@@ -84,11 +84,17 @@ python3 analysis.py
 ```
 The dashboard is saved to `assets/autoimmune_global_dashboard.png`, and the key numbers are printed in the terminal.
 
-### 3. Run the tests
+### 3. Save the summary tables
+```bash
+python3 export_tables.py
+```
+Writes `tables/by_disease.csv`, `tables/by_region.csv` and `tables/published_check.csv`.
+
+### 4. Run the tests
 ```bash
 python3 -m unittest discover tests
 ```
-The tests check the dataset's structure and value ranges, and that the global case totals stay close to the published figures below.
+The tests check the dataset's structure and value ranges, that the global case totals stay close to the published figures below, and that each calculation in `metrics.py` gives the right answer on a small made-up table (including the case-weighted averages).
 
 ---
 
