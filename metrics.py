@@ -28,3 +28,12 @@ def summarise_by_disease(df):
         Total_Saved=('Saved_Thousands', 'sum'),
         Total_Lost=('Lost_Thousands', 'sum'),
     ).reset_index()
+
+
+def summarise_by_region(df):
+    """One row per region: cases, average survival and average delay, smallest region first."""
+    return df.groupby('Region').agg(
+        Total_Cases=('Estimated_Cases_Thousands', 'sum'),
+        Avg_Survival=('Survival_Rate_Pct', 'mean'),
+        Avg_Delay=('Avg_Diagnosis_Delay_Years', 'mean'),
+    ).reset_index().sort_values('Total_Cases', ascending=True)

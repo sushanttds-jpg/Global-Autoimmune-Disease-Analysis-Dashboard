@@ -53,5 +53,17 @@ class TestByDisease(unittest.TestCase):
         self.assertEqual(len(out), 5)
 
 
+class TestByRegion(unittest.TestCase):
+    def test_sorted_smallest_first(self):
+        out = metrics.summarise_by_region(metrics.add_outcome_columns(tiny()))
+        self.assertEqual(out['Region'].tolist(), ['North', 'South'])   # 3000 < 5000
+        self.assertEqual(out['Total_Cases'].tolist(), [3000, 5000])
+
+    def test_averages(self):
+        out = metrics.summarise_by_region(tiny()).set_index('Region')
+        self.assertEqual(out.loc['South', 'Avg_Survival'], 65)
+        self.assertEqual(out.loc['North', 'Avg_Delay'], 1.5)
+
+
 if __name__ == "__main__":
     unittest.main()

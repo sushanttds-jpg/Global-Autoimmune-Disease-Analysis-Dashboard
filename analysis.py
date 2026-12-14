@@ -11,7 +11,12 @@ import matplotlib.pyplot as ply
 import numpy as np
 from matplotlib.gridspec import GridSpec
 
-from metrics import add_outcome_columns, load_data, summarise_by_disease
+from metrics import (
+    add_outcome_columns,
+    load_data,
+    summarise_by_disease,
+    summarise_by_region,
+)
 
 df = load_data()
 
@@ -23,11 +28,7 @@ df = add_outcome_columns(df)
 
 by_disease = summarise_by_disease(df)
 
-by_region = df.groupby('Region').agg(
-    Total_Cases=('Estimated_Cases_Thousands', 'sum'),
-    Avg_Survival=('Survival_Rate_Pct', 'mean'),
-    Avg_Delay=('Avg_Diagnosis_Delay_Years', 'mean')
-).reset_index().sort_values('Total_Cases', ascending=True)
+by_region = summarise_by_region(df)
 
 lupus_data = df[df['Disease'] == 'Lupus (SLE)'].copy()
 
