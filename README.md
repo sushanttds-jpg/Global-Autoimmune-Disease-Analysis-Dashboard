@@ -23,8 +23,7 @@ An exploratory data analysis of five major autoimmune conditions across seven wo
 Global-Autoimmune-Disease-Analysis-Dashboard/
 ├── .github/workflows/ci.yml          # lint, tests, script run on every push
 ├── assets/
-│   ├── autoimmune_global_dashboard.png   # 6-panel dashboard (made by analysis.py)
-│   └── regional_survival_analysis.png    # older chart, no longer produced by the code
+│   └── autoimmune_global_dashboard.png   # 6-panel dashboard (made by analysis.py)
 ├── tables/                           # summary CSVs (made by export_tables.py)
 ├── tests/                            # data checks and tests for metrics.py
 ├── autoimmune_global.csv             # illustrative regional dataset (35 rows)
