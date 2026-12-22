@@ -38,17 +38,15 @@ lupus_data = df[df['Disease'] == 'Lupus (SLE)'].copy()
 disease_colors = {
     'Lupus (SLE)':             '#e76f51',
     'Rheumatoid Arthritis':    '#2a9d8f',
-    'Multiple Sclerosis':      '#264653',
+    'Multiple Sclerosis':      '#a78bfa',
     'Type 1 Diabetes':         '#e9c46a',
     "IBD (Crohn's/Colitis)":   '#8ecae6',
 }
 
-region_colors = ['#264653','#2a9d8f','#e9c46a','#f4a261','#e76f51','#8ecae6','#a8dadc']
-
 fig = ply.figure(figsize=(20, 15))
 fig.patch.set_facecolor('#0d1117')
 
-gs = GridSpec(3, 3, figure=fig, hspace=0.45, wspace=0.38)
+gs = GridSpec(3, 3, figure=fig, hspace=0.42, wspace=0.38, top=0.93, bottom=0.06)
 ax1 = fig.add_subplot(gs[0, :2])   # global cases by disease
 ax2 = fig.add_subplot(gs[0, 2])    # survival rates by disease
 ax3 = fig.add_subplot(gs[1, :2])   # lupus: saved vs lost by region
@@ -73,37 +71,33 @@ fig.suptitle(
 )
 
 
-style(ax1, "Global Patient Burden — Estimated Cases (Thousands)")
+style(ax1, "Estimated Cases by Disease (Thousands): solid = survived, faded = died")
 
 x      = np.arange(len(by_disease))
 width  = 0.5
 colors = [disease_colors.get(d, '#888') for d in by_disease['Disease']]
 
-bars_saved = ax1.bar(x, by_disease['Total_Saved'],
+bars_saved = ax1.bar(x, by_disease['Total_Survived'],
                      width, color=colors, alpha=0.9, label='Survived')
-bars_lost  = ax1.bar(x, by_disease['Total_Lost'],
-                     width, bottom=by_disease['Total_Saved'],
-                     color=colors, alpha=0.35, label='Mortality')
+bars_lost  = ax1.bar(x, by_disease['Total_Died'],
+                     width, bottom=by_disease['Total_Survived'],
+                     color=colors, alpha=0.35, label='Died')
 
 ax1.set_xticks(x)
 ax1.set_xticklabels(by_disease['Disease'], rotation=15, ha='right', fontsize=8)
 ax1.set_ylabel("Cases (Thousands)")
 ax1.grid(True, alpha=0.15, color='#30363d', axis='y')
 
-survived_patch = mpatches.Patch(color='#3fb950', alpha=0.9, label='Survived')
-lost_patch     = mpatches.Patch(color='#f85149', alpha=0.6, label='Mortality')
-ax1.legend(handles=[survived_patch, lost_patch],
-           facecolor='#161b22', labelcolor='#c9d1d9',
-           edgecolor='#30363d', fontsize=8)
-
 for bar, row in zip(bars_saved, by_disease.itertuples()):
     ax1.text(bar.get_x() + bar.get_width()/2,
              row.Total_Cases + 200,
-             f'{row.Avg_Survival:.0f}% survival',
+             f'{row.Weighted_Survival:.0f}% survival',
              ha='center', va='bottom',
              color='#e6edf3', fontsize=7.5, fontweight='bold')
 
-style(ax2, "Avg Survival Rate\nby Disease (%)")
+ax1.set_ylim(0, by_disease['Total_Cases'].max() * 1.12)
+
+style(ax2, "Avg Survival Rate\nby Disease (%, regions weighted equally)")
 
 sorted_d = by_disease.sort_values('Avg_Survival')
 bar_colors = [disease_colors.get(d, '#888') for d in sorted_d['Disease']]
@@ -116,11 +110,7 @@ ax2.set_yticklabels(
     fontsize=7
 )
 ax2.set_xlim(0, 110)
-ax2.axvline(x=80, color='yellow', linewidth=1,
-            linestyle='--', alpha=0.5, label='80% threshold')
 ax2.grid(True, alpha=0.15, color='#30363d', axis='x')
-ax2.legend(fontsize=7, facecolor='#161b22',
-           labelcolor='#c9d1d9', edgecolor='#30363d')
 
 for bar, val in zip(bars, sorted_d['Avg_Survival']):
     ax2.text(val + 0.5, bar.get_y() + bar.get_height()/2,
@@ -131,13 +121,13 @@ style(ax3, "Lupus (SLE) — Survival vs Mortality by Region\n"
      "[Condition personally relevant to this project]")
 
 regions   = lupus_data['Region'].tolist()
-saved     = lupus_data['Saved_Thousands'].tolist()
-lost      = lupus_data['Lost_Thousands'].tolist()
+saved     = lupus_data['Survived_Thousands'].tolist()
+lost      = lupus_data['Died_Thousands'].tolist()
 x3        = np.arange(len(regions))
 w         = 0.35
 
 ax3.bar(x3 - w/2, saved, w, color='#3fb950', alpha=0.85, label='Survived')
-ax3.bar(x3 + w/2, lost,  w, color='#f85149', alpha=0.85, label='Mortality')
+ax3.bar(x3 + w/2, lost,  w, color='#f85149', alpha=0.85, label='Died')
 ax3.set_xticks(x3)
 ax3.set_xticklabels(regions, rotation=25, ha='right', fontsize=8)
 ax3.set_ylabel("Patients (Thousands)")
@@ -147,9 +137,10 @@ ax3.grid(True, alpha=0.15, color='#30363d', axis='y')
 
 
 africa_idx = regions.index('Africa')
-ax3.annotate('Highest\nmortality\n(35%)',
+africa_mortality = lost[africa_idx] / (saved[africa_idx] + lost[africa_idx]) * 100
+ax3.annotate(f'Highest mortality rate\n({africa_mortality:.0f}%)',
              xy=(africa_idx + w/2, lost[africa_idx]),
-             xytext=(africa_idx + 1.0, lost[africa_idx] + 10),
+             xytext=(africa_idx + w/2, lost[africa_idx] + 230), ha='center',
              fontsize=7.5, color='#f85149', fontweight='bold',
              arrowprops={'arrowstyle': '->', 'color': '#f85149', 'lw': 1.2})
 
@@ -166,6 +157,7 @@ bars4 = ax4.barh(range(len(delay_data)), delay_data.values,
 ax4.set_yticks(range(len(delay_data)))
 ax4.set_yticklabels(delay_data.index, fontsize=8)
 ax4.set_xlabel("Years to Diagnosis")
+ax4.set_xlim(0, delay_data.max() * 1.15)
 ax4.grid(True, alpha=0.15, color='#30363d', axis='x')
 
 for bar, val in zip(bars4, delay_data.values):
@@ -173,9 +165,9 @@ for bar, val in zip(bars4, delay_data.values):
              f'{val:.1f} yrs', va='center',
              color='#e6edf3', fontsize=7.5)
 
-p1 = mpatches.Patch(color='#3fb950', label='< 3 yrs (good)')
-p2 = mpatches.Patch(color='#ffa657', label='3–5 yrs')
-p3 = mpatches.Patch(color='#f85149', label='> 5 yrs (critical)')
+p1 = mpatches.Patch(color='#3fb950', label='under 3 yrs')
+p2 = mpatches.Patch(color='#ffa657', label='3 to under 5 yrs')
+p3 = mpatches.Patch(color='#f85149', label='5 yrs or more')
 ax4.legend(handles=[p1, p2, p3], fontsize=7,
            facecolor='#161b22', labelcolor='#c9d1d9',
            edgecolor='#30363d')
@@ -204,8 +196,6 @@ ax5.set_xticklabels(by_region['Region'], rotation=20,
                     ha='right', fontsize=8)
 ax5.set_ylabel("Survival Rate (%)")
 ax5.set_ylim(0, 115)
-ax5.axhline(y=80, color='yellow', linewidth=1,
-            linestyle='--', alpha=0.4)
 ax5.grid(True, alpha=0.15, color='#30363d', axis='y')
 ax5.legend(fontsize=7.5, facecolor='#161b22',
            labelcolor='#c9d1d9', edgecolor='#30363d',
@@ -216,7 +206,7 @@ ax6.axis('off')
 ax6.set_facecolor('#161b22')
 
 g = global_summary(df)
-total_cases, total_saved, total_lost = g['total_cases'], g['total_saved'], g['total_lost']
+total_cases, total_survived, total_died = g['total_cases'], g['total_survived'], g['total_died']
 global_surv, female_share = g['global_survival'], g['female_share']
 best_region, worst_region = g['best_region'], g['worst_region']
 fastest_region, slowest_region = g['fastest_region'], g['slowest_region']
@@ -224,14 +214,14 @@ region_stats = pd.DataFrame({'survival': g['region_survival'], 'delay': g['regio
 
 rows = [
     ['Total Cases (est.)',    f"{total_cases:,.0f}K people"],
-    ['Survived (est.)',       f"{total_saved:,.0f}K"],
-    ['Mortality (est.)',      f"{total_lost:,.0f}K"],
+    ['Survived (est.)',       f"{total_survived:,.0f}K"],
+    ['Died (est.)',           f"{total_died:,.0f}K"],
     ['Global Survival Rate',  f"{global_surv:.1f}%"],
     ['Best Survival Region',  f"{best_region} ({region_stats.loc[best_region, 'survival']:.0f}%)"],
     ['Worst Survival Region', f"{worst_region} ({region_stats.loc[worst_region, 'survival']:.0f}%)"],
     ['Fastest Diagnosed',     f"{fastest_region} ({region_stats.loc[fastest_region, 'delay']:.1f} yrs avg)"],
     ['Slowest Diagnosed',     f"{slowest_region} ({region_stats.loc[slowest_region, 'delay']:.1f} yrs avg)"],
-    ['Most Affected Gender',  f"Female (~{female_share:.0f}% of cases)"],
+    ['Female Share of Cases', f"{female_share:.1f}%"],
     ['Diseases Analyzed',     '5 major autoimmune'],
     ['Regions Covered',       '7 global regions'],
     ['Data',                  'Illustrative (see README)'],
@@ -242,7 +232,7 @@ table = ax6.table(
     colLabels=['Metric', 'Value'],
     cellLoc='left',
     loc='center',
-    bbox=[0, -0.02, 1, 1.05]
+    bbox=[0, -0.02, 1, 1.0]
 )
 table.auto_set_font_size(False)
 table.set_fontsize(8.2)
@@ -265,7 +255,7 @@ fig.text(0.5, 0.005,
          "Global case totals are close to published estimates except lupus (published: 3.4M). "
          "Regional survival, mortality and diagnosis delays are illustrative, not from a published dataset. "
          "Not for clinical use.",
-         ha='center', fontsize=7, color='#555', style='italic')
+         ha='center', fontsize=7, color='#8b949e', style='italic')
 
 # ── SAVE ──────────────────────────────────────────────────
 os.makedirs('assets', exist_ok=True)
@@ -280,8 +270,8 @@ print(f"\nDashboard saved to {output_path}")
 print("\n── KEY FINDINGS ────────────────────────────────────")
 print(f"Total cases analyzed:    {total_cases:,.0f}K estimated")
 print(f"Global survival rate:    {global_surv:.1f}%")
-print(f"Lives saved (est.):      {total_saved:,.0f}K")
-print(f"Mortality (est.):        {total_lost:,.0f}K")
+print(f"Survived (est.):         {total_survived:,.0f}K")
+print(f"Died (est.):             {total_died:,.0f}K")
 print(f"Biggest survival gap:    {worst_region} vs {best_region}")
 print(f"Diagnosis delay gap:     {slowest_region} ({region_stats.loc[slowest_region, 'delay']:.1f}yr) "
       f"vs {fastest_region} ({region_stats.loc[fastest_region, 'delay']:.1f}yr)")

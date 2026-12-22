@@ -25,17 +25,17 @@ def tiny():
 class TestOutcomeColumns(unittest.TestCase):
     def test_saved_and_lost_thousands(self):
         out = metrics.add_outcome_columns(tiny())
-        self.assertEqual(out['Saved_Thousands'].tolist(), [900.0, 2100.0, 1600.0, 1200.0])
-        self.assertEqual(out['Lost_Thousands'].tolist(), [100.0, 900.0, 400.0, 800.0])
+        self.assertEqual(out['Survived_Thousands'].tolist(), [900.0, 2100.0, 1600.0, 1200.0])
+        self.assertEqual(out['Died_Thousands'].tolist(), [100.0, 900.0, 400.0, 800.0])
 
     def test_does_not_change_the_input(self):
         df = tiny()
         metrics.add_outcome_columns(df)
-        self.assertNotIn('Saved_Thousands', df.columns)
+        self.assertNotIn('Survived_Thousands', df.columns)
 
     def test_saved_plus_lost_equals_cases(self):
         out = metrics.add_outcome_columns(metrics.load_data())
-        total = out['Saved_Thousands'] + out['Lost_Thousands']
+        total = out['Survived_Thousands'] + out['Died_Thousands']
         self.assertTrue(((total - out['Estimated_Cases_Thousands']).abs() < 0.2).all())
 
 
@@ -45,8 +45,8 @@ class TestByDisease(unittest.TestCase):
         self.assertEqual(out.loc['A', 'Total_Cases'], 4000)
         self.assertEqual(out.loc['A', 'Avg_Survival'], 80)   # simple mean of 90 and 70
         self.assertEqual(out.loc['B', 'Avg_Delay'], 4.0)
-        self.assertEqual(out.loc['B', 'Total_Saved'], 2800)
-        self.assertEqual(out.loc['B', 'Total_Lost'], 1200)
+        self.assertEqual(out.loc['B', 'Total_Survived'], 2800)
+        self.assertEqual(out.loc['B', 'Total_Died'], 1200)
 
     def test_real_data_has_five_diseases(self):
         out = metrics.summarise_by_disease(metrics.add_outcome_columns(metrics.load_data()))
@@ -71,8 +71,8 @@ class TestGlobalSummary(unittest.TestCase):
 
     def test_totals(self):
         self.assertEqual(self.g['total_cases'], 8000)
-        self.assertEqual(self.g['total_saved'], 5800)
-        self.assertEqual(self.g['total_lost'], 2200)
+        self.assertEqual(self.g['total_survived'], 5800)
+        self.assertEqual(self.g['total_died'], 2200)
 
     def test_global_survival_is_weighted_by_cases(self):
         self.assertAlmostEqual(self.g['global_survival'], 72.5)
@@ -106,6 +106,13 @@ class TestComparePublished(unittest.TestCase):
         self.assertGreater(out.loc['Lupus (SLE)', 'difference_pct'], 40)
         others = out.drop('Lupus (SLE)')['difference_pct'].abs()
         self.assertTrue((others <= 10).all())
+
+
+class TestWeightedSurvival(unittest.TestCase):
+    def test_matches_the_stacked_bars(self):
+        out = metrics.summarise_by_disease(metrics.add_outcome_columns(metrics.load_data()))
+        expected = out['Total_Survived'] / (out['Total_Survived'] + out['Total_Died']) * 100
+        self.assertTrue(((out['Weighted_Survival'] - expected).abs() < 0.1).all())
 
 
 if __name__ == "__main__":

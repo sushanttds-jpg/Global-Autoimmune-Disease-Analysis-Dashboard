@@ -51,15 +51,15 @@ The regional figures in this dataset are illustrative (see [Where the numbers co
 
 ## 📈 Diseases in the dataset
 
-Numbers are computed from `autoimmune_global.csv`. Survival and delay are simple averages over the seven regions.
+Numbers are computed from `autoimmune_global.csv`. "Avg survival", delay and female share are simple averages over the seven regions; "case-weighted" survival counts each region by its number of cases, which is what the first chart shows.
 
-| Disease | Cases in dataset | Avg survival | Avg diagnosis delay | Female share (avg) |
-|---|---|---|---|---|
-| **Lupus (SLE)** | 5.1 million | 82.4% | 5.5 years | 89% |
-| **Rheumatoid Arthritis** | 16.5 million | 76.3% | 3.9 years | 74% |
-| **Multiple Sclerosis** | 2.83 million | 83.0% | 4.4 years | 70% |
-| **Type 1 Diabetes** | 8.0 million | 80.0% | 1.6 years | 47% |
-| **IBD (Crohn's / Colitis)** | 6.85 million | 79.0% | 4.0 years | 51% |
+| Disease | Cases in dataset | Avg survival | Case-weighted survival | Avg diagnosis delay | Female share (avg) |
+|---|---|---|---|---|---|
+| **Lupus (SLE)** | 5.1 million | 82.4% | 86.4% | 5.5 years | 89% |
+| **Rheumatoid Arthritis** | 16.5 million | 76.3% | 79.8% | 3.9 years | 74% |
+| **Multiple Sclerosis** | 2.83 million | 83.0% | 91.6% | 4.4 years | 70% |
+| **Type 1 Diabetes** | 8.0 million | 80.0% | 84.3% | 1.6 years | 47% |
+| **IBD (Crohn's / Colitis)** | 6.85 million | 79.0% | 86.2% | 4.0 years | 51% |
 
 **Regions:** North America • Europe • East Asia • South Asia • Latin America • Africa • Middle East
 
