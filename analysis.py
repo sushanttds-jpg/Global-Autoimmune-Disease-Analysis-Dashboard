@@ -222,8 +222,8 @@ rows = [
     ['Fastest Diagnosed',     f"{fastest_region} ({region_stats.loc[fastest_region, 'delay']:.1f} yrs avg)"],
     ['Slowest Diagnosed',     f"{slowest_region} ({region_stats.loc[slowest_region, 'delay']:.1f} yrs avg)"],
     ['Female Share of Cases', f"{female_share:.1f}%"],
-    ['Diseases Analyzed',     '5 major autoimmune'],
-    ['Regions Covered',       '7 global regions'],
+    ['Diseases Analyzed',     f"{df['Disease'].nunique()} major autoimmune"],
+    ['Regions Covered',       f"{df['Region'].nunique()} global regions"],
     ['Data',                  'Illustrative (see README)'],
 ]
 
