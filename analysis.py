@@ -4,7 +4,7 @@
 # published estimates (see README, "Where the numbers come from").
 # Personal motivation: dedicated to everyone fighting autoimmune disease
 
-import os
+from pathlib import Path
 
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as ply
@@ -258,13 +258,13 @@ fig.text(0.5, 0.005,
          ha='center', fontsize=7, color='#8b949e', style='italic')
 
 # ── SAVE ──────────────────────────────────────────────────
-os.makedirs('assets', exist_ok=True)
-output_path = 'assets/autoimmune_global_dashboard.png'
+output_path = Path(__file__).resolve().parent / 'assets' / 'autoimmune_global_dashboard.png'
+output_path.parent.mkdir(exist_ok=True)
 ply.savefig(output_path,
             dpi=150, bbox_inches='tight',
             facecolor='#0d1117')
 ply.close()
-print(f"\nDashboard saved to {output_path}")
+print(f"\nDashboard saved to assets/{output_path.name}")
 
 # Print key stats
 print("\n── KEY FINDINGS ────────────────────────────────────")
